@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lemon Empire — Download</title>
+  <meta name="description" content="Download Lemon Empire (ZIP). Verified SHA256 checksum and secure hosting." />
+  <style>
+    :root{
+      --bg:#fffdf2;--card:#ffffff;--accent:#ffd54f;--muted:#6b6b6b;--success:#2ecc71;--danger:#e74c3c;
+      --shadow:0 8px 30px rgba(0,0,0,0.08);--radius:12px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:#222}
+    .wrap{max-width:980px;margin:48px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,#fff176,#ffd54f);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:28px;box-shadow:var(--shadow)}
+    h1{margin:0;font-size:28px}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;margin-top:18px;box-shadow:var(--shadow)}
+    .meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;text-decoration:none;border:none;cursor:pointer}
+    .btn.secondary{background:#fff;border:1px solid #eee}
+    .progress{height:12px;background:#f1f1f1;border-radius:8px;overflow:hidden;margin-top:12px}
+    .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#ffb74d)}
+    .small{font-size:13px;color:var(--muted)}
+    pre.checksum{background:#fafafa;padding:12px;border-radius:8px;overflow:auto;margin:8px 0}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .note{font-size:13px;color:#444;margin-top:8px}
+    .danger{color:var(--danger);font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">LE</div>
+      <div>
+        <h1>Lemon Empire — Download ZIP</h1>
+        <div class="small">Portable ZIP with installers and game data for Windows, macOS, and Linux.</div>
+      </div>
+    </header>
+
+    <div class="card" id="downloadCard" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:800">Lemon Empire — Portable Build & Data Package</div>
+          <div class="small">Includes installers (.exe, .dmg/.pkg, AppImage/.deb/.rpm) and data files.</div>
+        </div>
+        <div>
+          <button id="downloadBtn" class="btn" aria-label="Download ZIP">Download ZIP</button>
+          <a id="altBtn" class="btn secondary" href="downloads.html" style="margin-left:8px">Other Downloads</a>
+        </div>
+      </div>
+
+      <div class="meta" style="margin-top:14px">
+        <div class="small">File size: <strong id="fileSize">—</strong></div>
+        <div class="small">Version: <strong id="version">1.0.0</strong></div>
+        <div class="small">Last updated: <strong id="updated">—</strong></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">SHA256 checksum (verify after download):</div>
+        <pre class="checksum" id="checksum">Fetching…</pre>
+        <div class="small" style="margin-top:8px">Verification status: <span id="verifyStatus">—</span></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Download progress:</div>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+        <div class="small" id="progressText">Not started</div>
+      </div>
+
+      <div style="margin-top:12px" class="small">
+        <strong>Instructions:</strong>
+        <ol>
+          <li>Click <em>Download ZIP</em>. The browser will download the file and verify checksum in-browser.</li>
+          <li>After download, compute SHA256 locally and compare with the checksum above (recommended).</li>
+          <li>Unzip and run the installer for your OS or run the portable executable.</li>
+        </ol>
+      </div>
+
+      <div class="note">
+        <strong>Note:</strong> In-browser verification loads the file into memory. For very large ZIPs (>1GB) prefer direct download and verify locally.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin:0 0 8px 0">Advanced options & metadata</h3>
+      <div class="small">
+        <ul>
+          <li>Direct ZIP URL: <code id="zipUrl">https://example.com/downloads/lemon_empire.zip</code></li>
+          <li>Checksum URL: <code id="checksumUrl">https://example.com/downloads/lemon_empire.zip.sha256.txt</code></li>
+          <li>Manifest (version.json): <code id="manifestUrl">https://example.com/downloads/version.json</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>
+      <div>Security: downloads served over HTTPS. Verify checksums before running installers.</div>
+      <div style="margin-top:6px">Contact: <a href="mailto:support@lemonempire.gg">support@lemonempire.gg</a></div>
+    </footer>
+  </div>
+
+  <script>
+    // CONFIG: replace these with your real endpoints
+    const ZIP_URL = "https://cdn.lemonempire.gg/downloads/lemon_empire.zip";
+    const CHECKSUM_URL = "https://cdn.lemonempire.gg/downloads/lemon_empire.zip.sha256.txt";
+    const METADATA_URL = "https://cdn.lemonempire.gg/downloads/version.json";
+
+    // UI elements
+    const downloadBtn = document.getElementById('downloadBtn');
+    const checksumEl = document.getElementById('checksum');
+    const verifyStatus = document.getElementById('verifyStatus');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const fileSizeEl = document.getElementById('fileSize');
+    const updatedEl = document.getElementById('updated');
+    const versionEl = document.getElementById('version');
+    document.getElementById('zipUrl').textContent = ZIP_URL;
+    document.getElementById('checksumUrl').textContent = CHECKSUM_URL;
+    document.getElementById('manifestUrl').textContent = METADATA_URL;
+
+    async function init() {
+      try {
+        const csResp = await fetch(CHECKSUM_URL, {cache: "no-cache"});
+        if (csResp.ok) {
+          const txt = (await csResp.text()).trim();
+          checksumEl.textContent = txt;
+        } else {
+          checksumEl.textContent = "Checksum not available";
+        }
+
+        const metaResp = await fetch(METADATA_URL, {cache: "no-cache"});
+        if (metaResp.ok) {
+          const meta = await metaResp.json();
+          if (meta.size_bytes) fileSizeEl.textContent = (meta.size_bytes / (1024*1024)).toFixed(2) + " MB";
+          if (meta.published_at) updatedEl.textContent = new Date(meta.published_at).toLocaleString();
+          if (meta.version) versionEl.textContent = meta.version;
+        } else {
+          const head = await fetch(ZIP_URL, {method: 'HEAD'});
+          if (head.ok) {
+            const len = head.headers.get('content-length');
+            if (len) fileSizeEl.textContent = (Number(len) / (1024*1024)).toFixed(2) + " MB";
+            const lm = head.headers.get('last-modified');
+            if (lm) updatedEl.textContent = new Date(lm).toLocaleString();
+          }
+        }
+      } catch (e) {
+        checksumEl.textContent = "Error fetching metadata";
+        console.error(e);
+      }
+    }
+
+    async function downloadAndVerify() {
+      downloadBtn.disabled = true;
+      progressText.textContent = "Starting download…";
+      verifyStatus.textContent = "—";
+      progressBar.style.width = "0%";
+      try {
+        const resp = await fetch(ZIP_URL);
+        if (!resp.ok) throw new Error("Download failed: " + resp.status);
+        const contentLength = resp.headers.get('content-length');
+        const total = contentLength ? parseInt(contentLength, 10) : null;
+        const reader = resp.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          if (total) {
+            const pct = Math.round((received / total) * 100);
+            progressBar.style.width = pct + "%";
+            progressText.textContent = pct + "% (" + (received / (1024*1024)).toFixed(2) + " MB)";
+          } else {
+            progressText.textContent = (received / (1024*1024)).toFixed(2) + " MB downloaded";
+          }
+        }
+        const blob = new Blob(chunks);
+        progressText.textContent = "Verifying checksum…";
+        const arrayBuffer = await blob.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+        const displayed = checksumEl.textContent.trim().split(/\s+/)[0];
+        if (displayed && displayed !== "Checksum not available") {
+          if (hashHex === displayed.toLowerCase()) {
+            verifyStatus.textContent = "OK";
+            verifyStatus.style.color = "var(--success)";
+          } else {
+            verifyStatus.textContent = "MISMATCH";
+            verifyStatus.style.color = "var(--danger)";
+          }
+        } else {
+          verifyStatus.textContent = "No checksum to verify";
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "lemon_empire.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        progressText.textContent = "Download complete";
+      } catch (err) {
+        console.error(err);
+        progressText.textContent = "Error: " + err.message;
+        verifyStatus.textContent = "Error";
+        verifyStatus.style.color = "var(--danger)";
+      } finally {
+        downloadBtn.disabled = false;
+      }
+    }
+
+    const preferDirect = false;
+    downloadBtn.addEventListener('click', (e) => {
+      if (preferDirect) {
+        window.location.href = ZIP_URL;
+      } else {
+        downloadAndVerify();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
